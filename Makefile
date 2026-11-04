@@ -92,6 +92,39 @@ lint:
 	nix run nixpkgs#statix check
 	nix run nixpkgs#deadnix
 
+# Scan the homelab-01 system closure for known CVEs (evaluates the derivation, does not build it).
+# Uses --buildtime since the drv is not realised; expect some build-only noise.
+# Narrow to one CVE with: make scan-nixos CVE=CVE-2025-12345
+SCAN_HOST ?= homelab-01
+.PHONY: scan-nixos
+scan-nixos:
+	nix run github:tiiuae/sbomnix#vulnxscan -- --buildtime \
+		$$(nix $(ENSURE_FLAKES) path-info --derivation .#nixosConfigurations.$(SCAN_HOST).config.system.build.toplevel) \
+		--out $(SCAN_HOST)-vulns.csv
+	@if [ -n "$(CVE)" ]; then grep -i "$(CVE)" $(SCAN_HOST)-vulns.csv || echo "$(CVE) not found"; fi
+
+# Collect every image referenced in the generated k3s manifests (incl. CNPG imageName) and scan with trivy.
+# Narrow to one CVE with: make scan-images CVE=CVE-2025-12345
+.PHONY: list-images
+list-images:
+	@grep -rhoE '(image|imageName): *"?[^" ]+' k3s/generated_manifests \
+		| sed -E 's/^[a-zA-Z]+: *"?//' | sort -u
+
+.PHONY: scan-images
+scan-images:
+	@failed=""; \
+	for img in $$($(MAKE) -s list-images); do \
+		echo "=== $$img"; \
+		if [ -n "$(CVE)" ]; then \
+			nix run nixpkgs#trivy -- image --quiet --format json "$$img" \
+				| jq -r --arg c "$(CVE)" '.Results[]?.Vulnerabilities[]? | select(.VulnerabilityID==$$c) | "AFFECTED: \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) fixed:\(.FixedVersion)"' \
+				|| failed="$$failed $$img"; \
+		else \
+			nix run nixpkgs#trivy -- image --quiet --severity HIGH,CRITICAL "$$img" || failed="$$failed $$img"; \
+		fi; \
+	done; \
+	if [ -n "$$failed" ]; then echo "Failed to scan:$$failed"; fi
+
 .PHONY: update-secrets
 update-secrets:
 	nix flake lock --update-input secrets
