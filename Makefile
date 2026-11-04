@@ -27,8 +27,8 @@ nixos-switch: guard-HOST
 nixos-switch-homelab-01:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-01 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_01_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_01_IP) \
 	switch
@@ -37,8 +37,8 @@ nixos-switch-homelab-01:
 nixos-dry-run-homelab-01:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-01 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_01_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_01_IP) \
 	dry-activate
@@ -47,8 +47,8 @@ nixos-dry-run-homelab-01:
 nixos-switch-homelab-02:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-02 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_02_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_02_IP) \
 	switch
@@ -57,8 +57,8 @@ nixos-switch-homelab-02:
 nixos-dry-run-homelab-02:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-02 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_02_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_02_IP) \
 	dry-activate
@@ -67,8 +67,8 @@ nixos-dry-run-homelab-02:
 nixos-switch-homelab-03:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-03 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_03_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_03_IP) \
 	switch
@@ -77,8 +77,8 @@ nixos-switch-homelab-03:
 nixos-dry-run-homelab-03:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 	--flake .#homelab-03 \
-	--fast \
-	--use-remote-sudo \
+	--no-reexec \
+	--elevate=sudo \
 	--build-host $(HOMELAB_USER)@$(HOMELAB_03_IP) \
 	--target-host $(HOMELAB_USER)@$(HOMELAB_03_IP) \
 	dry-activate
@@ -172,8 +172,8 @@ seed-argo: generate-manifests
 remote-nixos-switch: guard-HOST
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 		    --flake .#$(HOST) \
-		    --fast \
-		    --use-remote-sudo \
+		    --no-reexec \
+		    --elevate=sudo \
 		    --build-host $(HOMELAB_USER)@$(HOST) \
 		    --target-host $(HOMELAB_USER)@$(HOST) \
 		    switch
@@ -227,8 +227,8 @@ nixos-anywhere-init-tv: guard-SSHPASS guard-IP
 remote-nixos-switch-tv:
 	NIX_SSHOPTS="-i $(HOMELAB_KEY)" nixos-rebuild \
 		    --flake .#tv \
-		    --fast \
-		    --use-remote-sudo \
+		    --no-reexec \
+		    --elevate=sudo \
 		    --build-host $(HOMELAB_USER)@$(TV_IP) \
 		    --target-host $(HOMELAB_USER)@$(TV_IP) \
 		    switch
