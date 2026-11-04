@@ -39,7 +39,12 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.kernelParams = [ "i915.force_probe=46d1,i915.enable_guc=3" ];
+  boot.kernelParams = [
+    "i915.force_probe=46d1,i915.enable_guc=3"
+    # simpledrm leaves a dangling /dev/dri/by-path/*-simple-framebuffer.0-card
+    # symlink once i915 takes over, which breaks containerd device injection (jellyfin).
+    "initcall_blacklist=simpledrm_platform_driver_init"
+  ];
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.kernelModules = [ "kvm-intel" ];
 
