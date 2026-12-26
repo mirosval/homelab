@@ -15,7 +15,7 @@
           spec = {
             containers.home-assistant = {
               name = "home-assistant";
-              image = "ghcr.io/home-assistant/home-assistant:2026.4.2";
+              image = "ghcr.io/home-assistant/home-assistant:2026.12.3";
               securityContext = {
                 privileged = true;
                 capabilities.add = [
